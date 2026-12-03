@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MFA Fatigue Attack Simulator</title>
+  <title>OwlTech Auth | MFA Security Lab</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">M</span><div><strong>AUTH LAB</strong><small>IDENTITY SECURITY SIMULATOR</small></div></div>
-    <span class="demo-tag">LOCAL DEMO · NO REAL ACCOUNTS</span>
+    <div class="brand"><span class="brand-mark">O</span><div><strong>OwlTech Auth</strong><small>IDENTITY &amp; ACCESS SECURITY</small></div></div>
+    <span class="demo-tag">● LOCAL DEMO · NO REAL ACCOUNTS</span>
   </header>
 
   <main class="shell">
     <section class="intro">
       <p class="eyebrow">SECURITY AWARENESS DEMONSTRATION</p>
-      <h1>MFA Fatigue <span>Simulator</span></h1>
-      <p class="lede">Explore how repeated push prompts can pressure a user—and how number matching and rate limiting reduce the risk.</p>
+      <h1>OwlTech Auth <span>Security Lab</span></h1>
+      <p class="lede">Explore how MFA fatigue attacks exploit repeated push notifications, and see how number matching and rate limiting help protect sign-in workflows.</p>
     </section>
 
     <nav class="tabs" aria-label="Demo scenarios">
@@ -35,7 +35,7 @@
       <article class="panel login-panel">
         <div class="panel-head"><div><span class="panel-icon">▣</span><strong>LOGIN PORTAL</strong></div><span class="muted">SIMULATED SERVICE</span></div>
         <div class="portal-body">
-          <div class="portal-logo">NORTHSTAR<span>WORKSPACE</span></div>
+          <div class="portal-logo">OwlTech<span>SECURE WORKSPACE</span></div>
           <h3>Sign in to your account</h3>
           <label>Email address</label><input value="alex@example.test" disabled>
           <label>Password</label><input type="password" value="demopassword" disabled>
@@ -55,7 +55,7 @@
             <div class="phone-notch"></div>
             <div class="phone-screen">
               <div class="phone-status"><span>9:41</span><span>● ● ●</span></div>
-              <div class="app-icon">N</div><div class="phone-app">NORTHSTAR AUTH</div>
+              <div class="app-icon">O</div><div class="phone-app">OWLTECH AUTH</div>
               <h3 id="phone-title">Sign-in request</h3>
               <p id="phone-copy">Are you trying to sign in?</p>
               <div class="phone-code" id="phone-code-wrap" hidden><small>ENTER THE NUMBER SHOWN ON THE LOGIN SCREEN</small><input id="number-entry" inputmode="numeric" maxlength="2" placeholder="--"><small id="number-feedback"></small></div>
@@ -71,8 +71,7 @@
     <section class="controls">
       <div class="control-copy"><p class="eyebrow">ATTACK / DEFENSE CONTROLS</p><h3>Run the simulation</h3><p id="control-help">Send repeated push prompts, then demonstrate what happens if the user approves one.</p></div>
       <div class="control-actions">
-        <button class="btn primary" id="send-btn">Send MFA prompt</button>
-        <button class="btn secondary" id="burst-btn">Simulate prompt burst ×5</button>
+        <button class="btn primary" id="scenario-action-btn">Send MFA prompt</button>
         <button class="btn ghost" id="reset-btn">Reset scenario</button>
       </div>
     </section>
@@ -92,7 +91,7 @@
     <aside class="learning">
       <div class="learning-icon">i</div><div><strong id="learning-title">What to point out</strong><p id="learning-copy">In push-based MFA, repeated prompts can create alert fatigue. If a user approves an unexpected request, an attacker may gain access. This demo models that risk; it does not perform real authentication.</p></div>
     </aside>
-    <footer>For classroom/security-awareness use only · All activity is simulated in your browser · No credentials or network requests</footer>
+    <footer>OwlTech Auth · Classroom security demonstration · Simulated activity only · No credentials or network requests</footer>
   </main>
   <script src="app.js"></script>
 </body>
