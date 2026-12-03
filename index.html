@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MFA Fatigue Attack Simulator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">M</span><div><strong>AUTH LAB</strong><small>IDENTITY SECURITY SIMULATOR</small></div></div>
+    <span class="demo-tag">LOCAL DEMO · NO REAL ACCOUNTS</span>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <p class="eyebrow">SECURITY AWARENESS DEMONSTRATION</p>
+      <h1>MFA Fatigue <span>Simulator</span></h1>
+      <p class="lede">Explore how repeated push prompts can pressure a user—and how number matching and rate limiting reduce the risk.</p>
+    </section>
+
+    <nav class="tabs" aria-label="Demo scenarios">
+      <button class="tab active" data-mode="vulnerable">01 · Vulnerable MFA</button>
+      <button class="tab" data-mode="matching">02 · Number matching</button>
+      <button class="tab" data-mode="limited">03 · Rate limiting</button>
+    </nav>
+
+    <section class="scenario-head">
+      <div><p class="eyebrow" id="scenario-kicker">SCENARIO 01</p><h2 id="scenario-title">Push fatigue: no safeguards</h2>
+      <p id="scenario-desc">The simulated attacker repeatedly triggers login prompts. A user may eventually approve one just to stop the interruptions.</p></div>
+      <span class="status-pill warning" id="protection-status">UNPROTECTED</span>
+    </section>
+
+    <section class="workspace">
+      <article class="panel login-panel">
+        <div class="panel-head"><div><span class="panel-icon">▣</span><strong>LOGIN PORTAL</strong></div><span class="muted">SIMULATED SERVICE</span></div>
+        <div class="portal-body">
+          <div class="portal-logo">NORTHSTAR<span>WORKSPACE</span></div>
+          <h3>Sign in to your account</h3>
+          <label>Email address</label><input value="alex@example.test" disabled>
+          <label>Password</label><input type="password" value="demopassword" disabled>
+          <div class="mfa-box">
+            <div class="mfa-title"><span class="lock">◆</span><strong>Multi-factor verification</strong></div>
+            <p id="portal-message">A sign-in request is waiting for approval on your registered device.</p>
+            <div class="match-code" id="match-code-wrap" hidden><small>YOUR SIGN-IN NUMBER</small><strong id="match-code">— —</strong></div>
+          </div>
+          <div class="portal-footer"><span class="dot"></span> Demo environment only</div>
+        </div>
+      </article>
+
+      <article class="panel phone-panel">
+        <div class="panel-head"><div><span class="panel-icon">▯</span><strong>USER'S PHONE</strong></div><span class="muted">SIMULATED DEVICE</span></div>
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="phone-status"><span>9:41</span><span>● ● ●</span></div>
+              <div class="app-icon">N</div><div class="phone-app">NORTHSTAR AUTH</div>
+              <h3 id="phone-title">Sign-in request</h3>
+              <p id="phone-copy">Are you trying to sign in?</p>
+              <div class="phone-code" id="phone-code-wrap" hidden><small>ENTER THE NUMBER SHOWN ON THE LOGIN SCREEN</small><input id="number-entry" inputmode="numeric" maxlength="2" placeholder="--"><small id="number-feedback"></small></div>
+              <div class="phone-actions"><button class="approve" id="approve-btn">Approve</button><button class="deny" id="deny-btn">Deny</button></div>
+              <p class="phone-hint" id="phone-hint">Only approve sign-ins you initiated.</p>
+            </div>
+          </div>
+          <div class="phone-caption" id="phone-caption">No pending request</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="controls">
+      <div class="control-copy"><p class="eyebrow">ATTACK / DEFENSE CONTROLS</p><h3>Run the simulation</h3><p id="control-help">Send repeated push prompts, then demonstrate what happens if the user approves one.</p></div>
+      <div class="control-actions">
+        <button class="btn primary" id="send-btn">Send MFA prompt</button>
+        <button class="btn secondary" id="burst-btn">Simulate prompt burst ×5</button>
+        <button class="btn ghost" id="reset-btn">Reset scenario</button>
+      </div>
+    </section>
+
+    <section class="metrics">
+      <div class="metric"><span>PROMPTS SENT</span><strong id="sent-count">0</strong></div>
+      <div class="metric"><span>DENIED</span><strong id="denied-count">0</strong></div>
+      <div class="metric"><span>BLOCKED</span><strong id="blocked-count">0</strong></div>
+      <div class="metric"><span>SESSION STATUS</span><strong class="metric-status" id="session-status">PENDING</strong></div>
+    </section>
+
+    <section class="log-panel panel">
+      <div class="panel-head"><div><span class="panel-icon">≡</span><strong>EVENT LOG</strong></div><button class="clear-btn" id="clear-log">Clear log</button></div>
+      <div id="event-log" class="event-log"><p class="empty-log">Simulation events will appear here.</p></div>
+    </section>
+
+    <aside class="learning">
+      <div class="learning-icon">i</div><div><strong id="learning-title">What to point out</strong><p id="learning-copy">In push-based MFA, repeated prompts can create alert fatigue. If a user approves an unexpected request, an attacker may gain access. This demo models that risk; it does not perform real authentication.</p></div>
+    </aside>
+    <footer>For classroom/security-awareness use only · All activity is simulated in your browser · No credentials or network requests</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
