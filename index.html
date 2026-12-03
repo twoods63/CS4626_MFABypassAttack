@@ -1,4 +1,14 @@
 <!DOCTYPE html>
+<!--
+  OwlTech Auth — MFA Fatigue Security Lab
+  A classroom demo of MFA "push fatigue" attacks and two defenses (number
+  matching and rate limiting). Everything is simulated in the browser: no real
+  accounts, credentials or network requests.
+
+  The webpage is laid out as follows:
+  menu bar, toolbar, path bar, Quick Access tree beside the main content,
+  and a status bar. Behavior is in app.js, styling in styles.css.
+-->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -7,92 +17,156 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand"><span class="brand-mark">O</span><div><strong>OwlTech Auth</strong><small>IDENTITY &amp; ACCESS SECURITY</small></div></div>
-    <span class="demo-tag">● LOCAL DEMO · NO REAL ACCOUNTS</span>
-  </header>
-
-  <main class="shell">
-    <section class="intro">
-      <p class="eyebrow">SECURITY AWARENESS DEMONSTRATION</p>
-      <h1>OwlTech Auth <span>Security Lab</span></h1>
-      <p class="lede">Explore how MFA fatigue attacks exploit repeated push notifications, and see how number matching and rate limiting help protect sign-in workflows.</p>
-    </section>
-
-    <nav class="tabs" aria-label="Demo scenarios">
-      <button class="tab active" data-mode="vulnerable">01 · Vulnerable MFA</button>
-      <button class="tab" data-mode="matching">02 · Number matching</button>
-      <button class="tab" data-mode="limited">03 · Rate limiting</button>
+  <div class="window">
+    <!-- Menu bar: File / Edit / Navigate dropdowns. Each item's data-cmd names the action app.js runs. -->
+    <nav class="menubar">
+      <div class="menu"><button class="menu-title">File</button>
+        <div class="menu-items">
+          <button data-cmd="send">Send MFA Prompt<kbd>⌘N</kbd></button>
+          <hr>
+          <button data-cmd="reset">Reset Scenario<kbd>F5</kbd></button>
+          <button data-cmd="clear">Clear Log</button>
+        </div>
+      </div>
+      <div class="menu"><button class="menu-title">Edit</button>
+        <div class="menu-items">
+          <button data-cmd="approve">Approve Request<kbd>⌘↵</kbd></button>
+          <button data-cmd="deny">Deny Request<kbd>⌫</kbd></button>
+        </div>
+      </div>
+      <div class="menu"><button class="menu-title">Navigate</button>
+        <div class="menu-items">
+          <button data-cmd="back">Back<kbd>⌥←</kbd></button>
+          <button data-cmd="forward">Forward<kbd>⌥→</kbd></button>
+          <hr>
+          <button data-cmd="mode-vulnerable">01 · Vulnerable MFA</button>
+          <button data-cmd="mode-matching">02 · Number Matching</button>
+          <button data-cmd="mode-limited">03 · Rate Limiting</button>
+        </div>
+      </div>
     </nav>
 
-    <section class="scenario-head">
-      <div><p class="eyebrow" id="scenario-kicker">SCENARIO 01</p><h2 id="scenario-title">Push fatigue: no safeguards</h2>
-      <p id="scenario-desc">The simulated attacker repeatedly triggers login prompts. A user may eventually approve one just to stop the interruptions.</p></div>
-      <span class="status-pill warning" id="protection-status">UNPROTECTED</span>
-    </section>
+    <!-- Toolbar: scenario navigation, the attacker's "send prompt" button, approve/deny shortcuts and log controls -->
+    <div class="toolbar">
+      <button class="fx-btn" id="back-btn" title="Previous scenario">◀</button>
+      <button class="fx-btn" id="fwd-btn" title="Next scenario">▶</button>
+      <button class="fx-btn" id="reset-btn">↺ Reset</button>
+      <span class="sep"></span>
+      <button class="fx-btn" id="scenario-action-btn">+ Send MFA prompt</button>
+      <span class="sep"></span>
+      <button class="fx-btn" id="tb-approve">✔ Approve</button>
+      <button class="fx-btn danger" id="tb-deny">✖ Deny</button>
+      <span class="sep"></span>
+      <button class="fx-btn" id="clear-log">⌫ Clear log</button>
+      <button class="fx-btn" id="about-btn">ℹ About</button>
+    </div>
 
-    <section class="workspace">
-      <article class="panel login-panel">
-        <div class="panel-head"><div><span class="panel-icon">▣</span><strong>LOGIN PORTAL</strong></div><span class="muted">SIMULATED SERVICE</span></div>
-        <div class="portal-body">
-          <div class="portal-logo">OwlTech<span>SECURE WORKSPACE</span></div>
-          <h3>Sign in to your account</h3>
-          <label>Email address</label><input value="alex@example.test" disabled>
-          <label>Password</label><input type="password" value="demopassword" disabled>
-          <div class="mfa-box">
-            <div class="mfa-title"><span class="lock">◆</span><strong>Multi-factor verification</strong></div>
-            <p id="portal-message">A sign-in request is waiting for approval on your registered device.</p>
-            <div class="match-code" id="match-code-wrap" hidden><small>YOUR SIGN-IN NUMBER</small><strong id="match-code">— —</strong></div>
-          </div>
-          <div class="portal-footer"><span class="dot"></span> Demo environment only</div>
-        </div>
-      </article>
+    <!-- Path bar: shows the current scenario as a path. Go sends a prompt, like pressing the main toolbar button. -->
+    <div class="addressbar">
+      <label for="scenario-path">Path:</label>
+      <input id="scenario-path" value="/owltech/auth/scenario-01" readonly>
+      <button class="go-btn" id="go-btn">Go</button>
+    </div>
 
-      <article class="panel phone-panel">
-        <div class="panel-head"><div><span class="panel-icon">▯</span><strong>USER'S PHONE</strong></div><span class="muted">SIMULATED DEVICE</span></div>
-        <div class="phone-wrap">
-          <div class="phone">
-            <div class="phone-notch"></div>
-            <div class="phone-screen">
-              <div class="phone-status"><span>9:41</span><span>● ● ●</span></div>
-              <div class="app-icon">O</div><div class="phone-app">OWLTECH AUTH</div>
-              <h3 id="phone-title">Sign-in request</h3>
-              <p id="phone-copy">Are you trying to sign in?</p>
-              <div class="phone-code" id="phone-code-wrap" hidden><small>ENTER THE NUMBER SHOWN ON THE LOGIN SCREEN</small><input id="number-entry" inputmode="numeric" maxlength="2" placeholder="--"><small id="number-feedback"></small></div>
-              <div class="phone-actions"><button class="approve" id="approve-btn">Approve</button><button class="deny" id="deny-btn">Deny</button></div>
-              <p class="phone-hint" id="phone-hint">Only approve sign-ins you initiated.</p>
+    <!-- Center: Quick Access tree on the left, scenario content on the right -->
+    <div class="split">
+      <aside class="sidebar">
+        <div class="sidebar-head">Quick Access</div>
+        <!-- Scenario buttons (class "tab", with data-mode) switch scenarios; the Session items are live counters -->
+        <ul class="tree">
+          <li class="tree-root"><span class="caret">▼</span><span class="ico">🛡</span>OwlTech Auth</li>
+          <li><button class="tab active" data-mode="vulnerable"><span class="caret blank"></span><span class="ico">📁</span>01 · Vulnerable MFA</button></li>
+          <li><button class="tab" data-mode="matching"><span class="caret blank"></span><span class="ico">📁</span>02 · Number matching</button></li>
+          <li><button class="tab" data-mode="limited"><span class="caret blank"></span><span class="ico">📁</span>03 · Rate limiting</button></li>
+          <li class="tree-root"><span class="caret">▼</span><span class="ico">📊</span>Session</li>
+          <li class="prop"><span>Prompts sent</span><strong id="sent-count">0</strong></li>
+          <li class="prop"><span>Denied</span><strong id="denied-count">0</strong></li>
+          <li class="prop"><span>Blocked</span><strong id="blocked-count">0</strong></li>
+          <li class="prop"><span>Status</span><strong id="session-status">PENDING</strong></li>
+          <li class="prop"><span>Protection</span><strong id="protection-status">UNPROTECTED</strong></li>
+        </ul>
+      </aside>
+
+      <main class="content">
+        <!-- Scenario number, title and description, filled in by setMode() in app.js -->
+        <section class="scenario-head">
+          <span class="kicker" id="scenario-kicker">SCENARIO 01</span>
+          <strong id="scenario-title">Push fatigue: no safeguards</strong>
+          <span class="desc" id="scenario-desc">The simulated attacker repeatedly triggers login prompts.</span>
+        </section>
+
+        <section class="workspace">
+          <!-- Login portal: the sign-in page the attacker is using. The fields are disabled; only the MFA box changes. -->
+          <div class="pane">
+            <div class="pane-head">Login Portal <span>— simulated service</span></div>
+            <div class="portal-body">
+              <div class="portal-logo">OwlTech Secure Workspace</div>
+              <div class="form-row"><label>Email:</label><input value="alex@example.test" disabled></div>
+              <div class="form-row"><label>Password:</label><input type="password" value="demopassword" disabled></div>
+              <fieldset class="mfa-box">
+                <legend>Multi-factor verification</legend>
+                <p id="portal-message">A sign-in request is waiting for approval on your registered device.</p>
+                <!-- Shown only in scenario 02 (number matching) -->
+                <div class="match-code" id="match-code-wrap" hidden><small>Your sign-in number:</small><strong id="match-code">— —</strong></div>
+              </fieldset>
             </div>
           </div>
-          <div class="phone-caption" id="phone-caption">No pending request</div>
-        </div>
-      </article>
-    </section>
 
-    <section class="controls">
-      <div class="control-copy"><p class="eyebrow">ATTACK / DEFENSE CONTROLS</p><h3>Run the simulation</h3><p id="control-help">Send repeated push prompts, then demonstrate what happens if the user approves one.</p></div>
-      <div class="control-actions">
-        <button class="btn primary" id="scenario-action-btn">Send MFA prompt</button>
-        <button class="btn ghost" id="reset-btn">Reset scenario</button>
+          <!-- Phone: the real user's device, where push prompts arrive and are approved or denied -->
+          <div class="pane">
+            <div class="pane-head">User's Phone <span>— simulated device</span></div>
+            <div class="phone-wrap">
+              <div class="phone">
+                <div class="phone-titlebar">OwlTech Auth</div>
+                <div class="phone-screen">
+                  <div class="app-icon">🛡</div>
+                  <h3 id="phone-title">Sign-in request</h3>
+                  <p id="phone-copy">Are you trying to sign in?</p>
+                  <!-- Shown only in scenario 02: the user must type the number from the login portal -->
+                  <div class="phone-code" id="phone-code-wrap" hidden>
+                    <small>Enter the number shown on the login screen:</small>
+                    <input id="number-entry" inputmode="numeric" maxlength="2" placeholder="--">
+                    <small id="number-feedback"></small>
+                  </div>
+                  <div class="phone-actions">
+                    <button class="fx-btn default" id="approve-btn">Approve</button>
+                    <button class="fx-btn" id="deny-btn">Deny</button>
+                  </div>
+                  <p class="phone-hint" id="phone-hint">Only approve sign-ins you initiated.</p>
+                </div>
+              </div>
+              <div class="phone-caption" id="phone-caption">No pending request</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Event log, drawn like the file manager's file table. Rows are added by renderLog() in app.js. -->
+        <section class="table">
+          <div class="thead"><span>Time</span><span>Event</span><span>Type</span><span>Result</span></div>
+          <div id="event-log" class="tbody"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Status bar: scenario instructions on the left, event count on the right -->
+    <footer class="statusbar">
+      <span id="control-help">Ready</span>
+      <span id="event-count">0 events</span>
+    </footer>
+  </div>
+
+  <!-- ℹ About dialog: the teaching note for the current scenario, styled like the file manager's Properties window -->
+  <div class="dialog-backdrop" id="about-dialog" hidden>
+    <div class="dialog">
+      <div class="dialog-title">Properties</div>
+      <div class="dialog-body">
+        <strong id="learning-title">What to point out</strong>
+        <p id="learning-copy"></p>
+        <p class="note">Classroom security demonstration · simulated activity only · no credentials or network requests</p>
       </div>
-    </section>
-
-    <section class="metrics">
-      <div class="metric"><span>PROMPTS SENT</span><strong id="sent-count">0</strong></div>
-      <div class="metric"><span>DENIED</span><strong id="denied-count">0</strong></div>
-      <div class="metric"><span>BLOCKED</span><strong id="blocked-count">0</strong></div>
-      <div class="metric"><span>SESSION STATUS</span><strong class="metric-status" id="session-status">PENDING</strong></div>
-    </section>
-
-    <section class="log-panel panel">
-      <div class="panel-head"><div><span class="panel-icon">≡</span><strong>EVENT LOG</strong></div><button class="clear-btn" id="clear-log">Clear log</button></div>
-      <div id="event-log" class="event-log"><p class="empty-log">Simulation events will appear here.</p></div>
-    </section>
-
-    <aside class="learning">
-      <div class="learning-icon">i</div><div><strong id="learning-title">What to point out</strong><p id="learning-copy">In push-based MFA, repeated prompts can create alert fatigue. If a user approves an unexpected request, an attacker may gain access. This demo models that risk; it does not perform real authentication.</p></div>
-    </aside>
-    <footer>OwlTech Auth · Classroom security demonstration · Simulated activity only · No credentials or network requests</footer>
-  </main>
+      <div class="dialog-actions"><button class="go-btn" id="about-ok">&nbsp; OK &nbsp;</button></div>
+    </div>
+  </div>
   <script src="app.js"></script>
 </body>
 </html>
