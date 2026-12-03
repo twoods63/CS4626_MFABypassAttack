@@ -135,7 +135,7 @@ Scenario text (titles, descriptions, button labels and teaching notes) is kept i
 | Enter (in number box) | Approve request |
 | Escape | Close menus and dialogs |
 
-### Safety
+### 🦺 Safety
 
 * No real authentication, credentials or user data
 * No network requests or external libraries
